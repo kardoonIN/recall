@@ -1,0 +1,12 @@
+An API returns HTTP 500. What does that alone tell you? | The server encountered an unexpected condition. The code alone does not identify the cause. Look at server logs for that request.
+A duplicate group contains two photos. How many photos are processed across 80,000 such groups? | 160,000. Multiply 80,000 by 2.
+What does JSON.stringify do to a typical JavaScript object? | It converts the object’s serializable data into JSON text.
+Why can showing only ten results in the browser still leave a server overloaded? | If the API sends every result, the server has already prepared the full response before the browser hides anything.
+A list is A B C D E. You read A and B, then remove A. Which items do you get if you now skip two and read two? | D and E. The remaining list is B C D E, so skipping two also skips C.
+In the same ordered list, what should you use as a bookmark to fetch C and D after reviewing A and B? | The stable key of B, the last item seen. Request items strictly after that key.
+Why is sorting by date alone risky when paging through photos? | Two photos can share a timestamp. A unique secondary key gives a consistent order for ties.
+Can a cursor replace an access check? | No. A cursor marks a position. The server must still restrict results to the authenticated user on every request.
+Why can limiting a query to ten groups still produce an enormous response? | A single group might contain many items or unusually large metadata. Group count alone does not bound bytes.
+What makes a regression test convincing? | It fails on the old behavior for the expected reason and passes after the fix with the same assertion.
+A test cannot start because the database is unavailable. Has it reproduced your bug? | No. Restore the test environment and verify that the expected behavior actually fails.
+What should you compare besides request time after adding pagination? | Compare returned IDs with the expected set, check for duplicates and gaps, and measure response size and memory use.

@@ -387,6 +387,171 @@
         padding-left: 98px;
       }
     }
+    [hidden] {
+      display: none !important;
+    }
+    #plan {
+      background: #103f38;
+      color: white;
+      border-radius: 22px;
+      padding: clamp(18px, 4vw, 38px);
+      margin: 24px 0;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 18px;
+    }
+    #plan h1 {
+      margin: 5px 0;
+      font-size: clamp(30px, 5vw, 48px);
+      color: white;
+    }
+    #plan p,
+    #plan small {
+      color: #d1eae0;
+      margin: 0;
+    }
+    #plan button {
+      background: #ffdb88;
+      border: none;
+    }
+    #plan .row {
+      margin-bottom: 0;
+    }
+    #ring {
+      border-radius: 50%;
+      width: 146px;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(#ffd783 var(--pct, 0%), #35655b 0);
+    }
+    #ring span {
+      border-radius: 50%;
+      background: #103f38;
+      width: 84%;
+      aspect-ratio: 1;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      font-size: 14px;
+    }
+    #ring strong {
+      font-size: 32px;
+      color: white;
+      line-height: 1.15;
+    }
+    #memory {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+    #remember {
+      width: 20px;
+      height: 20px;
+      accent-color: #144e42;
+    }
+    #privacy {
+      font-size: 14px;
+      margin: 2px 0 18px;
+    }
+    #notice {
+      color: #933517;
+    }
+    #library {
+      margin: 14px 0 22px;
+    }
+    #tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    #tools h2 {
+      margin: 0;
+      font-size: 23px;
+    }
+    #tools button {
+      padding: 10px 14px;
+    }
+    #limit {
+      font: inherit;
+      padding: 10px;
+      background: white;
+      color: inherit;
+      border-radius: 10px;
+      border: 1px solid #adbfba;
+    }
+    #agenda {
+      border-left: 4px solid #279178;
+      padding-left: 14px;
+    }
+    #draft {
+      min-height: 105px;
+    }
+    @media (max-width: 620px) {
+      #ring {
+        width: 88px;
+      }
+      #ring strong {
+        font-size: 20px;
+      }
+      #ring span {
+        font-size: 11px;
+      }
+      #plan {
+        grid-template-columns: 1fr;
+        position: relative;
+      }
+      #plan h1 {
+        padding-right: 80px;
+        line-height: 1.15;
+        font-size: 28px;
+        min-height: 66px;
+      }
+      #ring {
+        position: absolute;
+        right: 14px;
+        top: 19px;
+      }
+      #plan small {
+        display: block;
+        max-width: 60%;
+        overflow-wrap: anywhere;
+      }
+      #plan .row button {
+        flex-grow: 1;
+      }
+    }
+    #savedList .row {
+      margin: 8px 0;
+    }
+    #savedList button:first-child {
+      flex: 1;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    #shelf {
+      margin-bottom: 22px;
+    }
+    #name {
+      max-width: 400px;
+      display: block;
+    }
+    #notice:not(:empty) {
+      background: #fff4d8;
+      padding: 12px;
+    }
+    #title,
+    #plan,
+    #pinstatus {
+      overflow-wrap: anywhere;
+    }
+    #plan > div:first-child {
+      min-width: 0;
+    }
   </style>
   <main>
     <header>
@@ -411,11 +576,49 @@
       ><span>Offline study room</span>
     </header>
     <section id="edit">
-      <h1>What are you studying?</h1>
-      <p>
-        Pick a deck or make your own. Try each question before revealing the
-        answer.
+      <div id="plan">
+        <div>
+          <small id="subject">Biology</small>
+          <h1 id="today">Today's review</h1>
+          <p id="due"></p>
+          <div class="row">
+            <button id="resume" hidden>Resume</button
+            ><button id="daily">Study now</button>
+          </div>
+        </div>
+        <div id="ring">
+          <span><strong id="done"></strong>on track</span>
+        </div>
+      </div>
+      <label id="memory"
+        ><input type="checkbox" id="remember" />Remember on this browser</label
+      >
+      <p id="privacy">
+        Optional. Stores decks, reviewed questions and answers, grades and your
+        place here. Leave off on shared devices. Turn off to erase.
       </p>
+      <div id="tools">
+        <h2>Study decks</h2>
+        <button id="notes">Make cards from notes</button>
+      </div>
+      <div id="builder" hidden>
+        <p>
+          Paste one fact per line. Select a word and choose
+          <b>Hide selection</b>, or put double brackets around the answer. One
+          answer per line.
+        </p>
+        <label for="facts">Your notes</label
+        ><textarea
+          id="facts"
+          placeholder="Water freezes at [[0 °C]]."
+        ></textarea>
+        <div class="row">
+          <button id="hideWord">Hide selection</button
+          ><button id="convert" class="primary">Create deck</button
+          ><button id="cancel">Cancel</button>
+        </div>
+        <p id="warning" role="alert"></p>
+      </div>
       <div id="library">
         <button aria-pressed="true">
           <svg
@@ -485,11 +688,21 @@
           ><small>5 questions</small>
         </button>
       </div>
+      <div id="shelf" hidden>
+        <h2>My decks</h2>
+        <div id="savedList"></div>
+      </div>
       <div id="editor">
         <h2 id="title">Biology</h2>
         <div id="count" aria-live="polite"></div>
         <div class="row">
-          <button class="primary" id="start">Start quiz →</button
+          <label for="limit">Round size</label
+          ><select id="limit">
+            <option value="0">All questions</option>
+            <option>5</option>
+            <option>10</option>
+            <option>20</option></select
+          ><button class="primary" id="start">Start quiz →</button
           ><label for="shuffle"
             ><input type="checkbox" id="shuffle" />Shuffle questions</label
           >
@@ -516,6 +729,21 @@ Which organ pumps blood around the body? | The heart</textarea
           ><button id="save">Save deck</button
           ><input id="file" type="file" accept=".txt,text/plain" hidden />
         </div>
+        <details>
+          <summary>Keep this deck in My decks</summary>
+          <label for="name">Deck name</label
+          ><input
+            id="name"
+            maxlength="60"
+            placeholder="e.g. Chemistry · Unit 2"
+          />
+          <button id="pin">Add to My decks</button>
+          <p id="pinstatus" role="status"></p>
+          <small
+            >Turn on Remember above to keep your decks after closing this
+            tab.</small
+          >
+        </details>
         <p id="error" role="alert"></p>
         <details>
           <summary>How do I share this with classmates?</summary>
@@ -548,6 +776,7 @@ Which organ pumps blood around the body? | The heart</textarea
     <section id="results" hidden>
       <h1 id="score" tabindex="-1"></h1>
       <p id="summary"></p>
+      <p id="agenda"></p>
       <ol id="review"></ol>
       <div class="row">
         <button id="retry" class="primary">Retry missed questions</button
@@ -557,9 +786,10 @@ Which organ pumps blood around the body? | The heart</textarea
     </section>
     <button id="undo" hidden>Undo last grade</button>
     <button id="back" hidden>Back to decks</button>
+    <p role="status" id="notice"></p>
     <footer>
-      No account or internet needed. This page sends nothing and keeps no
-      history. Save your quiz before closing.
+      Recall does not save your practice drafts. Export your deck before
+      switching subjects. Review dates use your device’s local day.
     </footer>
   </main>
   <script>
@@ -587,7 +817,188 @@ Which organ pumps blood around the body? | The heart</textarea
       if (!pairs.length) throw Error("Enter at least one question and answer.");
       return pairs;
     }
+    const key = "recall.study.v1",
+      steps = [1, 3, 7, 14, 30];
+    let shelf = [],
+      records = {},
+      historyLog = [],
+      pending = null;
+    function day() {
+      const d = new Date();
+      return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+    }
+    function idOf(x) {
+      return JSON.stringify([x.q, x.a]);
+    }
+    function record(x) {
+      return records[idOf(x)];
+    }
+    function queue(list) {
+      const due = [],
+        fresh = [];
+      for (const x of list) {
+        const r = record(x);
+        if (!r) fresh.push(x);
+        else if (r.due <= day()) due.push(x);
+      }
+      due.sort(
+        (a, b) =>
+          Number(record(b).level === -1) - Number(record(a).level === -1) ||
+          record(a).due - record(b).due,
+      );
+      return { due, fresh, ok: list.length - due.length - fresh.length };
+    }
+    function persist() {
+      if (!$("remember").checked) return;
+      try {
+        localStorage.setItem(
+          key,
+          JSON.stringify({ raw: deck.value, records, pending, shelf }),
+        );
+      } catch {
+        $("notice").textContent =
+          "Storage unavailable or full. Changes could not be saved. Download your deck.";
+      }
+    }
+    function listDecks() {
+      $("shelf").hidden = !shelf.length;
+      $("savedList").replaceChildren();
+      for (const entry of shelf) {
+        const line = document.createElement("div"),
+          open = document.createElement("button"),
+          remove = document.createElement("button");
+        line.className = "row";
+        const list = parse(entry.raw),
+          { due, fresh } = queue(list);
+        open.textContent =
+          entry.name + " · " + due.length + " due · " + fresh.length + " new";
+        open.onclick = () => {
+          if (replaceDeck(entry.raw, -1) !== false) {
+            dirty = false;
+            $("custom").open = false;
+            $("start").focus();
+          }
+        };
+        remove.textContent = "Remove";
+        remove.setAttribute("aria-label", "Remove " + entry.name);
+        remove.onclick = () => {
+          if (
+            confirm(
+              "Remove " +
+                entry.name +
+                " from My decks? Your open questions and review history will stay.",
+            )
+          ) {
+            shelf = shelf.filter((x) => x !== entry);
+            persist();
+            dashboard();
+            $("notes").focus();
+          }
+        };
+        line.append(open, remove);
+        $("savedList").append(line);
+      }
+    }
+    $("pin").onclick = () => {
+      const name = $("name").value.trim();
+      if (!name) {
+        $("pinstatus").textContent = "Enter a deck name first.";
+        $("name").focus();
+        return;
+      }
+      if (!validate()) return;
+      const entry = shelf.find((x) => x.name === name);
+      if (entry && !confirm("Update the questions in " + name + "?")) return;
+      if (entry) entry.raw = deck.value;
+      else shelf.push({ name, raw: deck.value });
+      dirty = false;
+      persist();
+      dashboard();
+      $("pinstatus").textContent = "Added " + name + " to My decks.";
+      $("name").value = "";
+    };
+    function dashboard() {
+      listDecks();
+      const selected = shelf.find((x) => x.raw === deck.value);
+      if (selected) {
+        $("title").textContent = selected.name;
+        dirty = false;
+      } else mark(samples.indexOf(deck.value));
+
+      let list = [];
+      try {
+        list = parse(deck.value);
+      } catch {}
+      const { due, fresh, ok } = queue(list);
+      $("subject").textContent = $("title").textContent + " · Daily practice";
+      $("done").textContent = ok + "/" + list.length;
+      $("ring").style.setProperty(
+        "--pct",
+        (100 * ok) / (list.length || 1) + "%",
+      );
+      $("today").textContent = !list.length
+        ? "Add your questions"
+        : due.length
+          ? "Time to revisit"
+          : fresh.length
+            ? "Start learning"
+            : "Caught up";
+      $("due").textContent = !list.length
+        ? "Create a deck below or open a file."
+        : due.length + fresh.length
+          ? due.length +
+            " due today · " +
+            fresh.length +
+            " new · Missed questions come first."
+          : "Next review on " +
+            dateLabel(
+              list.reduce((a, x) => Math.min(a, record(x).due), Infinity),
+            ) +
+            ".";
+      const size = Math.min(10, due.length + fresh.length);
+      $("daily").hidden = !size;
+      $("daily").textContent =
+        "Study " + size + (size === 1 ? " card" : " cards") + " →";
+      $("resume").hidden = !pending;
+      if (pending)
+        $("resume").textContent =
+          "Resume · " + (pending.i + 1) + "/" + pending.order.length;
+    }
+    function dateLabel(n) {
+      return new Date(n * 86400000).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      });
+    }
+    $("remember").onchange = () => {
+      $("notice").textContent = "";
+      if ($("remember").checked) {
+        persist();
+        return;
+      }
+      if (
+        !confirm(
+          "Erase saved decks and progress from this browser? This tab stays open.",
+        )
+      ) {
+        $("remember").checked = true;
+        return;
+      }
+      try {
+        localStorage.removeItem(key);
+        $("notice").textContent =
+          "Saved data erased. This session is temporary.";
+      } catch {
+        $("notice").textContent =
+          "Could not erase storage. Clear site data in your browser.";
+      }
+    };
+    let previous;
     function count() {
+      previous = deck.value;
+      $("pinstatus").textContent = "";
+      dashboard();
       $("error").textContent = "";
       try {
         let n = parse(deck.value).length;
@@ -597,7 +1008,6 @@ Which organ pumps blood around the body? | The heart</textarea
         $("count").textContent = e.message;
       }
     }
-    count();
     let dirty = false;
     const cards = [...document.querySelectorAll("#library button")];
     function mark(n) {
@@ -606,16 +1016,29 @@ Which organ pumps blood around the body? | The heart</textarea
         ["Biology", "Physics", "Geometry"][n] || "My deck";
     }
     deck.oninput = () => {
+      if (pending && !confirm("Editing ends the unfinished round. Continue?")) {
+        deck.value = previous;
+        return;
+      }
       dirty = true;
       mark(-1);
+      pending = null;
+      persist();
       count();
     };
     function replaceDeck(text, n) {
-      if (dirty && deck.value.trim() && !confirm("Replace unsaved questions?"))
-        return;
-      dirty = false;
+      if (
+        (pending || (dirty && deck.value.trim())) &&
+        !confirm(
+          "Replace this deck and any unfinished round? Save your questions first.",
+        )
+      )
+        return false;
+      dirty = n < 0;
       deck.value = text;
       mark(n);
+      pending = null;
+      persist();
       count();
       $("custom").open = n < 0;
       if (n < 0) deck.focus();
@@ -681,14 +1104,17 @@ What is the sum of the interior angles of a Euclidean triangle? | 180°`,
       $("back").hidden = id === "edit";
       $("draft").value = "";
     }
-    function begin(list) {
+    function begin(list, practice = false) {
+      historyLog = [];
       round = list.slice();
-      if ($("shuffle").checked) {
+      if (!practice && $("shuffle").checked) {
         for (let j = round.length - 1; j > 0; j--) {
           const k = Math.floor(Math.random() * (j + 1));
           [round[j], round[k]] = [round[k], round[j]];
         }
       }
+      if (!practice && +$("limit").value)
+        round = round.slice(0, +$("limit").value);
       missed = [];
       i = 0;
       page("quiz");
@@ -697,17 +1123,36 @@ What is the sum of the interior angles of a Euclidean triangle? | 180°`,
     $("undo").onclick = () => {
       if (!i) return;
       i--;
+      const last = historyLog.pop(),
+        k = idOf(round[i]);
+      if (last.old) records[k] = last.old;
+      else delete records[k];
       if (missed[missed.length - 1] === round[i]) missed.pop();
       page("quiz");
       next();
     };
     function next() {
+      const ids = new Map(all.map((x, n) => [x, n]));
+      pending =
+        i < round.length
+          ? { i, order: round.map((x) => ids.get(x)), historyLog }
+          : null;
+      persist();
       $("undo").hidden = i === 0;
       $("draft").value = "";
       $("grade").hidden = true;
       $("show").hidden = false;
       if (i === round.length) {
         page("results");
+        const { due, fresh } = queue(all);
+        $("agenda").textContent =
+          due.length +
+          " due · " +
+          fresh.length +
+          " new in this deck. Correct cards return after 1, 3, 7, 14 and 30 days. Missed cards stay due." +
+          ($("remember").checked
+            ? ""
+            : " Enable Remember on the deck screen to keep progress.");
         $("score").textContent = i - missed.length + " of " + i + " recalled";
         $("summary").textContent = missed.length
           ? "Review these answers, then try again."
@@ -733,7 +1178,7 @@ What is the sum of the interior angles of a Euclidean triangle? | 180°`,
       const pairs = validate();
       if (pairs) {
         all = pairs;
-        begin(all);
+        if (!pending || confirm("Replace your unfinished round?")) begin(all);
       }
     };
     $("show").onclick = () => {
@@ -742,25 +1187,117 @@ What is the sum of the interior angles of a Euclidean triangle? | 180°`,
       $("answer").textContent = "Answer — " + round[i].a;
       $("answer").focus();
     };
-    $("miss").onclick = () => {
-      missed.push(round[i++]);
-      next();
-    };
-    $("yes").onclick = () => {
+    function grade(good) {
+      const x = round[i],
+        old = record(x),
+        today = day();
+      historyLog.push({ old, good });
+      if (!good) {
+        missed.push(x);
+        records[idOf(x)] = { level: -1, due: today };
+      } else if (!old || old.due <= today) {
+        const level = Math.min((old?.level ?? -1) + 1, steps.length - 1);
+        records[idOf(x)] = { level, due: today + steps[level] };
+      }
       i++;
       next();
-    };
-    $("retry").onclick = () => begin(missed);
-    $("again").onclick = () => begin(all);
+    }
+    $("miss").onclick = () => grade(false);
+    $("yes").onclick = () => grade(true);
+    $("retry").onclick = () => begin(missed, true);
+    $("again").onclick = () => begin(all, true);
     $("back").onclick = () => {
-      if (
-        !$("quiz").hidden &&
-        !confirm("End this round and discard its progress?")
-      )
-        return;
       page("edit");
       $("undo").hidden = true;
-      $("start").focus();
+      dashboard();
+      window.scrollTo(0, 0);
     };
+    $("daily").onclick = () => {
+      if (pending && !confirm("Replace your unfinished round?")) return;
+      all = validate();
+      if (!all) return;
+      const { due, fresh } = queue(all),
+        list = due.concat(fresh).slice(0, 10);
+      if (list.length) begin(list, true);
+      else dashboard();
+    };
+    $("resume").onclick = () => {
+      all = parse(deck.value);
+      round = pending.order.map((n) => all[n]);
+      i = pending.i;
+      historyLog = pending.historyLog;
+      missed = round.slice(0, i).filter((_, n) => !historyLog[n].good);
+      page("quiz");
+      next();
+    };
+    $("notes").onclick = () => {
+      $("builder").hidden = false;
+      $("facts").focus();
+    };
+    $("cancel").onclick = () => {
+      $("builder").hidden = true;
+      $("notes").focus();
+    };
+    $("hideWord").onclick = () => {
+      const f = $("facts"),
+        a = f.selectionStart,
+        b = f.selectionEnd;
+      if (a === b) {
+        $("warning").textContent = "Select the answer in your notes first.";
+        return;
+      }
+      f.setRangeText("[[" + f.value.slice(a, b) + "]]", a, b, "end");
+      f.focus();
+      $("warning").textContent = "";
+    };
+    $("convert").onclick = () => {
+      try {
+        const output = $("facts")
+          .value.split("\n")
+          .map((line, n) => {
+            if (!line.trim()) return "";
+            const match = line.match(
+              /^([^\[\]]*)\[\[([^\[\]]+)\]\]([^\[\]]*)$/,
+            );
+            if (
+              !match ||
+              line.includes("|") ||
+              !(match[1] + match[3]).trim() ||
+              !match[2].trim()
+            )
+              throw Error(
+                "Line " +
+                  (n + 1) +
+                  " needs one [[answer]] and a clue. Remove any | characters.",
+              );
+            return match[1] + "____" + match[3] + " | " + match[2].trim();
+          })
+          .join("\n");
+        parse(output);
+        if (replaceDeck(output, -1) === false) return;
+        dirty = true;
+        $("builder").hidden = true;
+        $("warning").textContent = "";
+      } catch (e) {
+        $("warning").textContent = e.message;
+      }
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (saved && typeof saved.raw === "string") {
+        deck.value = saved.raw;
+        shelf = saved.shelf || [];
+        records = saved.records || {};
+        dirty = !samples.includes(deck.value);
+        pending = saved.pending;
+        mark(samples.indexOf(deck.value));
+        $("remember").checked = true;
+      }
+    } catch {
+      $("notice").textContent =
+        "Saved progress unavailable. You can still study in this tab.";
+    }
+    count();
+    window.addEventListener("focus", dashboard);
   </script>
 </html>

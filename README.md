@@ -4,9 +4,17 @@ A single offline HTML page for peer quizzes. No account, server, tracking, or ru
 
 ## Study in three steps
 
-1. Download [index.html](https://github.com/kardoonIN/recall/raw/refs/heads/main/index.html) and open it in a browser. Select Biology, Physics or Geometry, or choose **New deck**.
+1. Open the included index.html file locally or run the server below. To study offline, keep a copy of index.html and open it in a browser. Select Biology, Physics or Geometry, or choose **New deck**.
 2. Start a quiz. Try an answer before revealing the solution. Mark yourself honestly with **Got it** or **Practise again**. Use Undo if you tap the wrong button.
 3. Retry your missed questions or save them as a separate text file for tomorrow. Scores apply to the current round only.
+
+## Study over several days
+
+Open debugging.txt with **Open file** for 12 worked questions on real software bugs. To make your own cards, choose **Make cards from notes** and enter one fact per line, such as “A server error can return HTTP [[500]].” You can select text and use Hide selection instead of typing brackets.
+
+Use **Keep this deck in My decks** to name a deck. Enable **Remember** on a personal browser to resume after closing. Use a single tab. Local file storage varies by browser. For consistent storage open the app at the same localhost address each time.
+
+Daily practice selects up to ten due or new cards from the current deck. Misses stay due. Successful due reviews schedule the next review after 1, 3, 7, 14, then 30 days. Early repeats do not advance the schedule. Identical question-answer pairs share progress across decks. On track counts cards scheduled for a future date. The schedule is a study aid, not a measure of mastery.
 
 ## Make a deck for classmates
 
@@ -15,11 +23,11 @@ Use one question per line, then a vertical bar, then the answer. Save as UTF-8 p
     What is 3 squared? | 9
     What is the square root of 81? | 9
 
-Share the HTML and text files. Only share material you may distribute. Files contain the answers, so use this for practice. The app does not store your deck, typed answers or score after you close the page. Save edits before leaving. Downloaded files stay on your device.
+Share the HTML and text files. Only share material you may distribute. Files contain the answers, so use this for practice. By default everything stays in the tab. Remember saves the current deck, named decks, reviewed questions and solutions, review dates and unfinished grades in localStorage. Practice drafts are excluded. Turn it off to erase browser storage and close the tab to discard session data. Storage is unencrypted, limited and shared with other pages on the same origin. Avoid sensitive data. Keep exported copies. Downloaded files stay on your device.
 
 ## Run and test locally
 
-From the project directory, run `python3 -m http.server 4173 --bind 127.0.0.1` and visit http://127.0.0.1:4173. To run offline browser checks, install Python Playwright and Chromium, then run `python3 check.py`. Set BROWSER_BIN to an installed Chrome or Edge executable to use it instead. Tests use simulated touch and desktop viewports.
+From the project directory, run `python3 -m http.server 4173 --bind 127.0.0.1` and visit http://127.0.0.1:4173. To run offline browser checks, install Python Playwright and Chromium, then run `python3 check.py && python3 review_test.py`. Set BROWSER_BIN to an installed Chrome or Edge executable to use it instead. Tests use simulated touch and desktop viewports.
 
 ## Contribute
 
