@@ -1,0 +1,5 @@
+What is the SI unit of force? | Newton (N)
+A 2 kg object accelerates at 3 m/s². What is the net force? | 6 N
+What is the speed of a cyclist travelling 120 m in 15 seconds at a constant speed? | 8 m/s
+What happens to kinetic energy when speed doubles at constant mass? | It quadruples.
+Which quantity stays constant in an isolated system during a collision? | Total momentum

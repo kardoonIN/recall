@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'"
+  />
+  <title>Recall • Peer quiz</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f1f5fc;
+      color: #172449;
+      font:
+        17px/1.55 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 740px;
+      margin: auto;
+      padding: 24px 18px;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      border-bottom: 1px solid #bac8de;
+      padding-bottom: 18px;
+    }
+    header b {
+      font-size: 24px;
+      letter-spacing: -1px;
+    }
+    header span,
+    small {
+      font-size: 14px;
+      color: #405474;
+    }
+    h1 {
+      font-size: clamp(32px, 6vw, 48px);
+      line-height: 1.1;
+      letter-spacing: -0.045em;
+      margin: 32px 0 12px;
+    }
+    p {
+      margin: 10px 0 18px;
+    }
+    label {
+      display: block;
+      font-weight: 650;
+    }
+    textarea,
+    input {
+      font: inherit;
+      background: white;
+      color: inherit;
+      border: 1px solid #758aaa;
+      border-radius: 9px;
+      width: 100%;
+      padding: 14px;
+      margin: 7px 0;
+    }
+    textarea {
+      min-height: 220px;
+      resize: vertical;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+    button,
+    .file {
+      font: 600 16px system-ui;
+      cursor: pointer;
+      padding: 12px 16px;
+      min-height: 46px;
+      background: white;
+      border: 1px solid #869bbb;
+      color: #173975;
+      border-radius: 9px;
+    }
+    .primary {
+      background: #2249bd;
+      color: white;
+      border-color: #2249bd;
+    }
+    button:hover {
+      box-shadow: 0 0 0 2px #628aea;
+    }
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #ad4200;
+      outline-offset: 3px;
+    }
+    .row {
+      margin: 15px 0;
+    }
+    article {
+      background: white;
+      padding: clamp(16px, 4vw, 36px);
+      border-top: 6px solid #2249bd;
+      border-radius: 12px;
+      margin: 20px 0;
+      overflow-wrap: anywhere;
+    }
+    h2 {
+      line-height: 1.3;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+      margin: 10px 0 26px;
+    }
+    progress {
+      width: 100%;
+      accent-color: #2249bd;
+    }
+    #answer {
+      background: #e2f6ef;
+      color: #105644;
+      padding: 17px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+    }
+    #error {
+      color: #9d2323;
+      font-weight: 600;
+    }
+    footer {
+      margin: 28px 0;
+      font-size: 14px;
+      color: #405474;
+    }
+    li {
+      margin-bottom: 15px;
+      overflow-wrap: anywhere;
+    }
+    summary {
+      cursor: pointer;
+      padding: 10px 0;
+    }
+    #draft {
+      min-height: 80px;
+    }
+    h1:focus,
+    h2:focus {
+      outline: none;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    body {
+      background: #f8f8f4;
+      color: #182f30;
+      font-family: Arial, sans-serif;
+    }
+    main {
+      max-width: 1040px;
+      padding: 24px 32px;
+    }
+    header {
+      border-color: #d6dcd5;
+      padding-bottom: 22px;
+    }
+    header b {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 28px;
+    }
+    header span,
+    small,
+    footer {
+      color: #485e5d;
+    }
+    h1,
+    h2 {
+      letter-spacing: -0.04em;
+    }
+    h1 {
+      font-size: clamp(36px, 5vw, 57px);
+      margin-top: 42px;
+    }
+    p {
+      color: #465857;
+    }
+    button,
+    .file {
+      font-family: inherit;
+      color: #183c37;
+      border-color: #adbfba;
+      border-radius: 12px;
+    }
+    .primary {
+      background: #144e42;
+      border-color: #144e42;
+    }
+    button:hover {
+      box-shadow: 0 0 0 2px #468778;
+    }
+    #library {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin: 26px 0 35px;
+    }
+    #library button {
+      padding: 0;
+      text-align: left;
+      overflow: hidden;
+      border: 1px solid #d5ded8;
+      border-radius: 20px;
+      font-size: 21px;
+      letter-spacing: -0.5px;
+    }
+    #library svg {
+      width: 100%;
+      display: block;
+    }
+    #library span {
+      display: block;
+      padding: 18px 20px 4px;
+    }
+    #library small {
+      display: block;
+      padding: 0 20px 18px;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+    #library b {
+      float: right;
+      font-size: 22px;
+    }
+    #library [aria-pressed="true"] b {
+      font-size: 0;
+    }
+    #library [aria-pressed="true"] b:after {
+      content: "";
+      display: block;
+      width: 13px;
+      height: 7px;
+      border: solid #144e42;
+      border-width: 0 0 3px 3px;
+      transform: rotate(-45deg);
+      margin: 7px;
+    }
+    #library [aria-pressed="true"] {
+      outline: 3px solid #144e42;
+      outline-offset: 3px;
+    }
+    #editor,
+    article,
+    #results {
+      background: white;
+      border: 1px solid #d5ded8;
+      border-radius: 20px;
+      padding: 26px;
+    }
+    #editor h2 {
+      margin: 0;
+      font-size: 24px;
+    }
+    #editor .row {
+      margin-bottom: 0;
+    }
+    #editor textarea {
+      min-height: 185px;
+      margin-top: 12px;
+      border-color: #adbfba;
+    }
+    #editor summary {
+      font-weight: 600;
+    }
+    #editor details + details summary {
+      font-weight: 400;
+      font-size: 15px;
+    }
+    #count {
+      font-size: 15px;
+      color: #415e58;
+    }
+    #quiz,
+    #results {
+      max-width: 700px;
+      margin: 32px auto;
+    }
+    progress {
+      accent-color: #144e42;
+    }
+    #position {
+      display: flex;
+      justify-content: space-between;
+    }
+    #answer {
+      color: #103e34;
+    }
+    #shuffle {
+      width: 20px;
+      height: 20px;
+      accent-color: #144e42;
+    }
+    label[for="shuffle"] {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+    }
+    #edit > p {
+      font-size: 18px;
+    }
+    #results h1 {
+      margin-top: 0;
+    }
+    footer {
+      border-top: 1px solid #d6dcd5;
+      padding: 20px 0;
+    }
+    @media (max-width: 700px) {
+      main {
+        padding: 16px;
+      }
+      h1 {
+        margin-top: 26px;
+      }
+      #library {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin: 20px 0;
+      }
+      #library button {
+        font-size: 18px;
+        border-radius: 14px;
+      }
+      #library svg {
+        float: left;
+        width: 110px;
+        height: 84px;
+      }
+      #library span {
+        padding: 16px 12px 2px 124px;
+      }
+      #library small {
+        padding: 0 0 0 124px;
+      }
+      #editor,
+      article,
+      #results {
+        padding: 16px;
+      }
+      .row {
+        gap: 8px;
+      }
+      button {
+        padding: 10px 12px;
+      }
+      #start {
+        width: 100%;
+      }
+      #editor .row:last-of-type button {
+        flex: 1;
+        padding: 9px 3px;
+        font-size: 14px;
+      }
+      #edit > p {
+        font-size: 16px;
+      }
+      header span {
+        font-size: 13px;
+      }
+    }
+    @media (max-width: 365px) {
+      #library svg {
+        width: 85px;
+      }
+      #library span,
+      #library small {
+        padding-left: 98px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <b
+        ><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34">
+          <rect
+            x="2"
+            y="7"
+            width="22"
+            height="25"
+            rx="5"
+            fill="#ff9467"
+            transform="rotate(-10 13 19)"
+          />
+          <rect x="10" y="2" width="22" height="27" rx="5" fill="#144e42" />
+          <path
+            d="M21 7v16M13 15h16M16 10l10 10m0-10L16 20"
+            stroke="white"
+            stroke-width="2"
+          /></svg
+        >Recall</b
+      ><span>Offline study room</span>
+    </header>
+    <section id="edit">
+      <h1>What are you studying?</h1>
+      <p>
+        Pick a deck or make your own. Try each question before revealing the
+        answer.
+      </p>
+      <div id="library">
+        <button aria-pressed="true">
+          <svg
+            aria-hidden="true"
+            style="background: #ceebd9"
+            viewBox="0 0 280 158"
+            fill="none"
+            stroke="#183c37"
+            stroke-width="3"
+            stroke-linecap="round"
+          >
+            <path d="M39 31v16m-8-8h16m188 67v14m-7-7h14" />
+            <path d="M120 136Q153 92 144 44" stroke-width="6" />
+            <path fill="#20785a" d="M139 105Q83 114 72 54Q136 46 139 105Z" />
+            <path fill="#80b953" d="M143 85Q116 31 174 15Q194 62 143 85Z" />
+            <path fill="#fdf2aa" d="M139 112Q149 53 212 63Q199 121 139 112Z" />
+            <path d="M93 71L137 104M143 84L161 39M139 111L190 80" /></svg
+          ><span><b aria-hidden="true">→</b>Biology</span
+          ><small>4 questions</small></button
+        ><button aria-pressed="false">
+          <svg
+            aria-hidden="true"
+            style="background: #dad7ff"
+            viewBox="0 0 280 158"
+            fill="none"
+            stroke="#183c37"
+            stroke-width="3"
+            stroke-linecap="round"
+          >
+            <path d="M39 31v16m-8-8h16m188 67v14m-7-7h14" />
+            <circle cx="140" cy="78" r="18" fill="#ff9865" />
+            <ellipse cx="140" cy="78" rx="88" ry="28" />
+            <ellipse
+              cx="140"
+              cy="78"
+              rx="88"
+              ry="28"
+              transform="rotate(60 140 78)"
+            />
+            <ellipse
+              cx="140"
+              cy="78"
+              rx="88"
+              ry="28"
+              transform="rotate(-60 140 78)"
+            />
+            <circle cx="221" cy="67" r="9" fill="white" />
+            <circle cx="108" cy="134" r="9" fill="#ffe076" /></svg
+          ><span><b aria-hidden="true">→</b>Physics</span
+          ><small>5 questions</small></button
+        ><button aria-pressed="false">
+          <svg
+            aria-hidden="true"
+            style="background: #ffe1aa"
+            viewBox="0 0 280 158"
+            fill="none"
+            stroke="#183c37"
+            stroke-width="3"
+            stroke-linecap="round"
+          >
+            <path d="M39 31v16m-8-8h16m188 67v14m-7-7h14" />
+            <path d="M61 123L130 22L198 123Z" fill="#fff7de" />
+            <path d="M130 22L130 123M130 108h15v15" stroke-dasharray="5 5" />
+            <circle cx="188" cy="73" r="40" fill="#ff956e" fill-opacity=".85" />
+            <path d="M188 73L217 45M60 134h140" /></svg
+          ><span><b aria-hidden="true">→</b>Geometry</span
+          ><small>5 questions</small>
+        </button>
+      </div>
+      <div id="editor">
+        <h2 id="title">Biology</h2>
+        <div id="count" aria-live="polite"></div>
+        <div class="row">
+          <button class="primary" id="start">Start quiz →</button
+          ><label for="shuffle"
+            ><input type="checkbox" id="shuffle" />Shuffle questions</label
+          >
+        </div>
+        <hr
+          style="border: 0; border-top: 1px solid #dce3de; margin: 20px 0 10px"
+        />
+        <details id="custom">
+          <summary>Edit questions</summary>
+          <label for="deck">Questions and answers</label>
+          <small id="hint"
+            >One pair per line. Separate the question and answer with a vertical
+            bar ( | ).</small
+          >
+          <textarea id="deck" aria-describedby="hint" spellcheck="false">
+What carries oxygen in red blood cells? | Haemoglobin
+Where does photosynthesis occur in plant cells? | Chloroplasts
+What is the basic unit of life? | A cell
+Which organ pumps blood around the body? | The heart</textarea
+          >
+        </details>
+        <div class="row">
+          <button id="new">New deck</button><button id="load">Open file</button
+          ><button id="save">Save deck</button
+          ><input id="file" type="file" accept=".txt,text/plain" hidden />
+        </div>
+        <p id="error" role="alert"></p>
+        <details>
+          <summary>How do I share this with classmates?</summary>
+          Save the quiz as a text file. Check the file for personal details and
+          material you have permission to share. Give classmates this HTML page
+          and the text file. They can open the page in a browser and choose Open
+          file. The file includes answers but leaves out scores and practice
+          notes.
+        </details>
+      </div>
+    </section>
+    <section id="quiz" hidden>
+      <p id="position"></p>
+      <progress aria-label="Questions completed"></progress>
+      <article>
+        <h2 id="question" tabindex="-1"></h2>
+        <label for="draft">Your answer (optional)</label
+        ><textarea id="draft" rows="2" autocomplete="off"></textarea>
+        <button id="show" class="primary">Reveal answer</button>
+        <div id="grade" hidden>
+          <p id="answer" tabindex="-1"></p>
+          How did you do?
+          <div class="row">
+            <button id="miss">Practise again</button
+            ><button class="primary" id="yes">Got it</button>
+          </div>
+        </div>
+      </article>
+    </section>
+    <section id="results" hidden>
+      <h1 id="score" tabindex="-1"></h1>
+      <p id="summary"></p>
+      <ol id="review"></ol>
+      <div class="row">
+        <button id="retry" class="primary">Retry missed questions</button
+        ><button id="weak">Save missed questions</button
+        ><button id="again">Restart full quiz</button>
+      </div>
+    </section>
+    <button id="undo" hidden>Undo last grade</button>
+    <button id="back" hidden>Back to decks</button>
+    <footer>
+      No account or internet needed. This page sends nothing and keeps no
+      history. Save your quiz before closing.
+    </footer>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      deck = $("deck");
+    let all = [],
+      round = [],
+      missed = [],
+      i = 0;
+    function parse(raw) {
+      if (new Blob([raw]).size > 1000000)
+        throw Error("Keep your quiz under 1 MB.");
+      const pairs = [];
+      for (const [n, line] of raw.split(/\r\n?|\n/).entries()) {
+        if (!line.trim()) continue;
+        const k = line.indexOf("|"),
+          q = line.slice(0, k).trim(),
+          a = line.slice(k + 1).trim();
+        if (k < 1 || !q || !a)
+          throw Error(
+            "Check line " + (n + 1) + ". Enter a question, | and an answer.",
+          );
+        pairs.push({ q, a });
+      }
+      if (!pairs.length) throw Error("Enter at least one question and answer.");
+      return pairs;
+    }
+    function count() {
+      $("error").textContent = "";
+      try {
+        let n = parse(deck.value).length;
+        $("count").textContent =
+          n + " question" + (n === 1 ? "" : "s") + " ready";
+      } catch (e) {
+        $("count").textContent = e.message;
+      }
+    }
+    count();
+    let dirty = false;
+    const cards = [...document.querySelectorAll("#library button")];
+    function mark(n) {
+      cards.forEach((c, j) => c.setAttribute("aria-pressed", String(j === n)));
+      $("title").textContent =
+        ["Biology", "Physics", "Geometry"][n] || "My deck";
+    }
+    deck.oninput = () => {
+      dirty = true;
+      mark(-1);
+      count();
+    };
+    function replaceDeck(text, n) {
+      if (dirty && deck.value.trim() && !confirm("Replace unsaved questions?"))
+        return;
+      dirty = false;
+      deck.value = text;
+      mark(n);
+      count();
+      $("custom").open = n < 0;
+      if (n < 0) deck.focus();
+      else $("start").focus();
+    }
+    $("new").onclick = () => replaceDeck("", -1);
+
+    function validate() {
+      try {
+        return parse(deck.value);
+      } catch (e) {
+        $("error").textContent = e.message;
+        $("custom").open = true;
+        deck.focus();
+      }
+    }
+    $("save").onclick = () => {
+      if (validate()) download(deck.value, "recall-quiz.txt");
+    };
+    $("weak").onclick = () =>
+      download(missed.map((x) => x.q + " | " + x.a).join("\n"), "review.txt");
+    function download(text, name) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([text], { type: "text/plain;charset=utf-8" }),
+      );
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    }
+    const samples = [
+      deck.value,
+      `What is the SI unit of force? | Newton (N)
+A 2 kg object accelerates at 3 m/s². What is the net force? | 6 N
+What is the speed of a cyclist travelling 120 m in 15 seconds at a constant speed? | 8 m/s
+What happens to kinetic energy when speed doubles at constant mass? | It quadruples.
+Which quantity stays constant in an isolated system during a collision? | Total momentum`,
+      `What is the area of a triangle? | Half the base times the perpendicular height
+How many degrees are in a right angle? | 90°
+What is the circumference of a circle of radius r? | 2πr
+How many sides does a hexagon have? | Six
+What is the sum of the interior angles of a Euclidean triangle? | 180°`,
+    ];
+    cards.forEach((c, n) => (c.onclick = () => replaceDeck(samples[n], n)));
+    $("load").onclick = () => $("file").click();
+    $("file").onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      e.target.value = "";
+      try {
+        if (file.size > 1000000)
+          throw Error("Choose a text file smaller than 1 MB.");
+        const text = await file.text();
+        parse(text);
+        replaceDeck(text, -1);
+      } catch (err) {
+        $("error").textContent = err.message;
+      }
+    };
+    function page(id) {
+      for (const s of document.querySelectorAll("section"))
+        s.hidden = s.id !== id;
+      $("back").hidden = id === "edit";
+      $("draft").value = "";
+    }
+    function begin(list) {
+      round = list.slice();
+      if ($("shuffle").checked) {
+        for (let j = round.length - 1; j > 0; j--) {
+          const k = Math.floor(Math.random() * (j + 1));
+          [round[j], round[k]] = [round[k], round[j]];
+        }
+      }
+      missed = [];
+      i = 0;
+      page("quiz");
+      next();
+    }
+    $("undo").onclick = () => {
+      if (!i) return;
+      i--;
+      if (missed[missed.length - 1] === round[i]) missed.pop();
+      page("quiz");
+      next();
+    };
+    function next() {
+      $("undo").hidden = i === 0;
+      $("draft").value = "";
+      $("grade").hidden = true;
+      $("show").hidden = false;
+      if (i === round.length) {
+        page("results");
+        $("score").textContent = i - missed.length + " of " + i + " recalled";
+        $("summary").textContent = missed.length
+          ? "Review these answers, then try again."
+          : "You recalled every answer in this round.";
+        $("review").replaceChildren();
+        for (const { q, a } of missed) {
+          const li = document.createElement("li");
+          li.textContent = q + " — " + a;
+          $("review").append(li);
+        }
+        $("weak").hidden = $("retry").hidden = !missed.length;
+        $("score").focus();
+        return;
+      }
+      $("position").textContent = "Question " + (i + 1) + " of " + round.length;
+      const p = document.querySelector("progress");
+      p.max = round.length;
+      p.value = i;
+      $("question").textContent = round[i].q;
+      $("question").focus();
+    }
+    $("start").onclick = () => {
+      const pairs = validate();
+      if (pairs) {
+        all = pairs;
+        begin(all);
+      }
+    };
+    $("show").onclick = () => {
+      $("show").hidden = true;
+      $("grade").hidden = false;
+      $("answer").textContent = "Answer — " + round[i].a;
+      $("answer").focus();
+    };
+    $("miss").onclick = () => {
+      missed.push(round[i++]);
+      next();
+    };
+    $("yes").onclick = () => {
+      i++;
+      next();
+    };
+    $("retry").onclick = () => begin(missed);
+    $("again").onclick = () => begin(all);
+    $("back").onclick = () => {
+      if (
+        !$("quiz").hidden &&
+        !confirm("End this round and discard its progress?")
+      )
+        return;
+      page("edit");
+      $("undo").hidden = true;
+      $("start").focus();
+    };
+  </script>
+</html>
