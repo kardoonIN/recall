@@ -1,6 +1,6 @@
 # Recall
 
-A single offline HTML page for peer quizzes. No account, server, tracking, or runtime dependencies.
+A single offline HTML page for peer quizzes. No account, tracking or external downloads required. PDF.js is included.
 
 ## Study in three steps
 
@@ -32,3 +32,11 @@ From the project directory, run `python3 -m http.server 4173 --bind 127.0.0.1` a
 ## Contribute
 
 Small decks and accessibility fixes are welcome. Include the source of any factual corrections and test at a width of 320 pixels. Keep examples free of personal information. Software and included decks are under the MIT license.
+
+## Notes and exam planning
+
+Choose **Make cards from notes** and import a text file or a PDF with selectable text (up to 8 MB, 30 PDF pages and 300,000 extracted characters). Auto-fill uses English definition patterns such as “Velocity is speed with direction.” Review the marked answers and any skipped lines. Undo restores the source. No OCR or external AI service is used. Equations and multi-column pages may need manual cleanup.
+
+Under **Plan for an exam**, set the exam date and minutes per day. The estimate covers due and new cards in the current deck at one minute each, excluding the exam date unless it is today. Repeats need extra time. Planner inputs are temporary.
+
+Mozilla PDF.js (pdfjs-dist 6.5.438) is bundled under Apache 2.0, see PDFJS-LICENSE. The two embedded modules are gzip-compressed base64 copies of build/pdf.min.mjs and build/pdf.worker.min.mjs from the npm package. Use a current browser. To run the PDF test install ReportLab alongside the browser test dependencies and run python3 exam_test.py.
