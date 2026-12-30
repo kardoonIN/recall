@@ -6,7 +6,7 @@
   />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' blob:; worker-src blob:; form-action 'none'"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self'; img-src blob: data:; form-action 'none'"
   />
   <title>Recall • Peer quiz</title>
   <style>
@@ -603,12 +603,14 @@
 <p id="budget" role="status"></p><button id="session" class="primary" hidden>Start planned round</button></details>
 <div id="tools">
         <h2>Study decks</h2>
-        <button id="notes">Make cards from notes</button>
+        <button id="notes">Make cards from notes · AI &amp; OCR</button>
       </div>
       <div id="builder" hidden>
-<label for="lecture">Import lecture notes</label><input type="file" accept=".pdf,.txt" id="lecture">
-<small>Text PDFs up to 30 pages or plain text, up to 8 MB. Processed in this tab. Scanned images need OCR first.</small>
-        <p>
+<label for="lecture">Import lecture notes</label><input type="file" accept=".pdf,.txt,image/jpeg,image/png,image/webp" id="lecture">
+<small>PDF, TXT or photo (JPEG, PNG, WebP). Up to 8 MB and 30 pages. English OCR works best on clear print. Handwriting may be inaccurate.</small>
+<label style="display:flex;align-items:center;gap:10px"><input style="width:20px;height:20px" type="checkbox" id="forceScan">Scan every PDF page, including pages with text</label>
+<p>Files stay on this device. First use downloads about 7 MB for OCR or 4 MB for AI from this site. No account needed.</p>
+<p>
           Try Auto-fill on definitions like “Gravity is a force.” Check the suggested blanks before creating cards. Or select a word and choose
           <b>Hide selection</b>, or put double brackets around the answer. One
           answer per line.
@@ -619,11 +621,12 @@
           placeholder="Water freezes at [[0 °C]]."
         ></textarea>
         <div class="row">
-          <button id="suggest">Auto-fill blanks</button><button id="restore" hidden>Undo auto-fill</button><button id="hideWord">Hide selection</button
+          <button class="primary" id="generate">Generate AI questions</button><button id="stop" hidden>Stop</button><button id="suggest">Auto-fill blanks</button><button id="restore" hidden>Undo auto-fill</button><button id="hideWord">Hide selection</button
           ><button id="convert" class="primary">Create deck</button
           ><button id="cancel">Cancel</button>
         </div>
         <p id="warning" role="status"></p>
+<div id="drafts" hidden><label for="pairs">Review your questions</label><small>One question | answer per line. Edit or remove weak suggestions. Up to 20 per batch from the first 20,000 characters and 300 eligible lines.</small><textarea id="pairs" spellcheck="false"></textarea><button class="primary" id="accept">Use reviewed deck</button></div>
       </div>
       <div id="library">
         <button aria-pressed="true">
@@ -1252,7 +1255,7 @@ What is the sum of the interior angles of a Euclidean triangle? | 180°`,
         $("warning").textContent = "Select the answer in your notes first.";
         return;
       }
-      f.setRangeText("[[" + f.value.slice(a, b) + "]]", a, b, "end");
+      $("drafts").hidden=true;f.setRangeText("[[" + f.value.slice(a, b) + "]]", a, b, "end");
       f.focus();
       $("warning").textContent = "";
     };
@@ -1312,6 +1315,69 @@ What is the sum of the interior angles of a Euclidean triangle? | 180°`,
       return URL.createObjectURL(new Blob([code], {type:"text/javascript"}));
     }
     let pdfLib;
+    // All model URLs are fixed and served by the same site as the application.
+    const sourceFile = $("lecture");
+    const statusLine = $("warning");
+    let engine, stopped, busy = false;
+    function busyState(value) {
+      busy = value;
+      for (const el of $("builder").querySelectorAll("button,input,textarea")) {
+        if (el.id !== "stop") el.disabled = value;
+      }
+      $("stop").hidden = !value;
+    }
+    function checkStop() {
+      if (stopped) throw Error("Cancelled.");
+    }
+    $("stop").onclick = () => {
+      stopped = true;
+      statusLine.textContent = "Stopping after this step…";
+    };
+    async function recognize(canvas, label) {
+      checkStop();
+      if (!engine) {
+        if (location.protocol === "file:") throw Error("Open the hosted version or run the local server for OCR.");
+        statusLine.textContent = "Loading the English OCR files…";
+        const {default:T} = await import("./vendor/tesseract.esm.min.js");
+        const path = new URL("./vendor/", location.href).href;
+        let fail; const failure = new Promise((_,reject)=>{ fail=reject; });
+        const loading = T.createWorker("eng", 1, {
+          workerPath: path+"worker.min.js", workerBlobURL:false,
+          langPath:path.slice(0,-1), corePath:path+"tesseract-core-lstm.wasm.js",
+          cacheMethod:"none", errorHandler:err=>fail(Error(String(err))),
+          logger:m=>{
+            if (!stopped && m.status==="recognizing text")
+              statusLine.textContent="Reading "+engine?.label+" · "+Math.round(m.progress*100)+"%";
+          }
+        });
+        let timer;
+        const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Model load timed out")),90000)});
+        try { engine=await Promise.race([loading,failure,timeout]); }
+        catch(error){loading.then(w=>w.terminate(),()=>{});throw error}
+        finally{clearTimeout(timer)}
+      }
+      checkStop();
+      engine.label=label;
+      const {data} = await engine.recognize(canvas);
+      checkStop();
+      return data.text.trim();
+    }
+    function surface(w,h) {
+      const scale=Math.min(2400/Math.max(w,h),Math.sqrt(4000000/(w*h)));
+      const c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
+      const ctx=c.getContext("2d");ctx.fillStyle="white";ctx.fillRect(0,0,c.width,c.height);
+      return {c,ctx,scale};
+    }
+    async function photo(file){
+      const bitmap=await createImageBitmap(file);
+      try{
+        const {c,ctx}=surface(bitmap.width,bitmap.height);
+        ctx.drawImage(bitmap,0,0,c.width,c.height);
+        return await recognize(c,"photo");
+      }finally{bitmap.close()}
+    }
+    let unread=[];
     async function extract(file) {
       if (!pdfLib) {
         const lib = await import(await moduleURL("pdf"));
@@ -1324,9 +1390,19 @@ What is the sum of the interior angles of a Euclidean triangle? | 180°`,
         if(pdf.numPages>30)throw Error("Split the PDF into sections of 30 pages or fewer.");
         let text="";
         for(let n=1;n<=pdf.numPages;n++){
+          checkStop();
           const page=await pdf.getPage(n);
           const content=await page.getTextContent();
-          text+=content.items.map(t=>(t.str||"")+(t.hasEOL?"\n":" ")).join("")+"\n";
+          let part=content.items.map(t=>(t.str||"")+(t.hasEOL?"\n":" ")).join("").trim();
+          if(!part || $("forceScan").checked) {
+            const base=page.getViewport({scale:1});
+            const {c,ctx,scale}=surface(base.width,base.height);
+            await page.render({canvasContext:ctx,viewport:page.getViewport({scale})}).promise;
+            part=await recognize(c,"page "+n+" of "+pdf.numPages);
+            c.width=c.height=1;
+          }
+          if(!part)unread.push(n);
+          text+=part+"\n";
           if(text.length>300000)throw Error("Choose a shorter chapter.");
           page.cleanup();
         }
@@ -1335,23 +1411,71 @@ What is the sum of the interior angles of a Euclidean triangle? | 180°`,
     }
     let original="";
     const facts=$("facts"),warning=$("warning");
-    $("lecture").onchange=async e=>{
-      const file=e.target.files[0];if(!file)return;
+    sourceFile.onchange=async e=>{
+      const file=e.target.files[0];if(!file||busy)return;
       e.target.value="";
       if(file.size>8000000){warning.textContent="Choose a file under 8 MB.";return}
       warning.textContent="Reading on this device…";
-      e.target.disabled=true;
+      stopped=false;unread=[];busyState(true);
       try {
-        const text=/\.pdf$/i.test(file.name)?await extract(file):await file.text();
-        if(!text.trim())throw Error("No text found. Paste text from an OCR tool.");
+        const text=/\.pdf$/i.test(file.name)?await extract(file):/\.txt$/i.test(file.name)?await file.text():await photo(file);
+        checkStop();
+        if(!text.trim())throw Error("No text found. Try a brighter, upright image of printed English.");
         if(text.length>300000)throw Error("Choose a shorter chapter.");
         if(facts.value.trim()&&!confirm("Replace the notes in the editor?")){warning.textContent="Import cancelled.";return}
-        facts.value=text;$("restore").hidden=true;
-        warning.textContent="Imported. Check line breaks, then choose Auto-fill blanks.";
+        facts.value=text;$("restore").hidden=true;$("drafts").hidden=true;
+        warning.textContent=(unread.length?"No text on pages "+unread.join(", ")+". ":"")+"Check spelling and line breaks, then generate questions.";
       }catch(err){
-        warning.textContent=/^(Split|No text|Choose)/.test(err.message)?err.message:"Cannot read this file. Try an unlocked text PDF or paste the notes.";
-      }finally{e.target.disabled=false}
+        warning.textContent=stopped?"Cancelled. Your notes are unchanged.":/^(Split|No text|Choose|Open the hosted)/.test(err.message)?err.message:"Import failed. Check your connection for the initial OCR download, or try a smaller unlocked file.";
+      }finally{if(engine)engine.terminate();engine=null;busyState(false)}
     };
+    function generate(nlp,raw) {
+      const pairs=new Map();
+      const lines=raw.replace(/\s*\|\s*/g," ").split(/\n+/).map(x=>x.trim()).filter(x=>x.length>=10).slice(0,300);
+      for(const line of lines){
+        if(pairs.size>=20)break;
+        nlp.readDoc(line).sentences().each(sentence=>{
+          if(pairs.size>=20)return;
+          const text=sentence.out().trim().replace(/[.!]+$/,"");
+          if(text.length<10||text.length>300||text.includes("?"))return;
+          const tokens=sentence.tokens(), words=tokens.out(), pos=tokens.out(nlp.its.pos);
+          const v=pos.findIndex(p=>p==="VERB"||p==="AUX");
+          if(v<1||v>10||!pos.slice(0,v).some(p=>p==="NOUN"||p==="PROPN"))return;
+          const verb=words[v],at=text.indexOf(" "+verb+" ");
+          if(at<1)return;
+          const subject=text.slice(0,at).trim(), predicate=text.slice(at+1);
+          if(!subject||!predicate.trim()||subject.includes(",")||subject.length>80||/^(it|this|that|they|he|she|we|you)\b/i.test(subject))return;
+          let q;
+          if(/^(is|are|was|were)$/i.test(verb)) q="What "+predicate+"?";
+          else if(pos[v]==="VERB" && !/s$/i.test(verb)) q="____ "+predicate+".";
+          else q="What "+predicate+"?";
+          if(!pairs.has(q))pairs.set(q,subject);
+        });
+      }
+      return [...pairs].map(([q,a])=>q+" | "+a).join("\n");
+    }
+    $("generate").onclick=async()=>{
+      if(!facts.value.trim()){warning.textContent="Paste notes or import a file first.";return}
+      if(location.protocol==="file:"){warning.textContent="Use the hosted app or local server for AI. Auto-fill works offline.";return}
+      stopped=false;busyState(true);warning.textContent="Loading the English model…";
+      try{
+        const {default:nlp}=await import("./vendor/language.js");
+        checkStop();
+        const input=facts.value.trim();$("drafts").hidden=true;
+        const output=generate(nlp,input.slice(0,20000));
+        if(!output){warning.textContent="No clear statements found. Try complete English sentences or use Hide selection.";return}
+        $("pairs").value=output;$("drafts").hidden=false;
+        warning.textContent=output.split("\n").length+" suggestions. "+(input.length>20000?"Only the first 20,000 characters were used. ":"")+"Check every answer against the original.";
+      }catch{warning.textContent=stopped?"Cancelled.":"Model unavailable. Try Auto-fill or reload when online."}
+      finally{busyState(false);if(!$("drafts").hidden)$("pairs").focus()}
+    };
+    $("accept").onclick=()=>{
+      try{
+        parse($("pairs").value);
+        if(replaceDeck($("pairs").value,-1)!==false)$("builder").hidden=true;
+      }catch(err){warning.textContent=err.message;$("pairs").focus()}
+    };
+    facts.addEventListener("input",()=>{$("drafts").hidden=true});
     $("suggest").onclick=()=>{
       const lines=[], skipped=[];
       for(const line of facts.value.split(/\r?\n/)){
@@ -1364,10 +1488,10 @@ What is the sum of the interior angles of a Euclidean triangle? | 180°`,
         }
       }
       if(!lines.length){warning.textContent="No definitions found. Select an answer and use Hide selection.";return}
-      original=facts.value;facts.value=lines.join("\n");$("restore").hidden=false;
+      original=facts.value;$("drafts").hidden=true;facts.value=lines.join("\n");$("restore").hidden=false;
       warning.textContent=lines.length+" draft cards. "+skipped.length+" unmatched lines left out. Undo to restore all notes.";
     };
-    $("restore").onclick=()=>{facts.value=original;$("restore").hidden=true;warning.textContent="Notes restored."};
+    $("restore").onclick=()=>{$("drafts").hidden=true;facts.value=original;$("restore").hidden=true;warning.textContent="Notes restored."};
     function planExam(){
       const days=$("exam").valueAsNumber/86400000-day(),mins=$("minutes").valueAsNumber;
       const out=$("budget"),start=$("session");

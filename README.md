@@ -1,6 +1,6 @@
 # Recall
 
-A single offline HTML page for peer quizzes. No account, tracking or external downloads required. PDF.js is included.
+Recall runs peer quizzes offline from index.html. For question generation and OCR, use [Recall on GitHub Pages](https://kardoonin.github.io/recall/) or serve the full folder locally with `python -m http.server 4173 --bind 127.0.0.1` and open http://127.0.0.1:4173/.
 
 ## Study in three steps
 
@@ -35,7 +35,23 @@ Small decks and accessibility fixes are welcome. Include the source of any factu
 
 ## Notes and exam planning
 
-Choose **Make cards from notes** and import a text file or a PDF with selectable text (up to 8 MB, 30 PDF pages and 300,000 extracted characters). Auto-fill uses English definition patterns such as “Velocity is speed with direction.” Review the marked answers and any skipped lines. Undo restores the source. No OCR or external AI service is used. Equations and multi-column pages may need manual cleanup.
+Choose **Make cards from notes** and paste notes or import text, a photo or a PDF (8 MB, up to 30 PDF pages). Pages without text trigger English OCR. Force scanning if a PDF has an incomplete text layer. Check the transcription, especially handwriting, equations and columns.
+
+Generate questions and edit the suggested answers before starting a quiz. A small English language model identifies parts of speech. Templates turn phrases into questions with answers drawn from the notes. Try a shorter section if a topic is missing. Generation considers the first 20,000 characters and returns up to 20 drafts. Auto-fill also works offline for simple definitions.
+
+The browser loads model and scanner files on demand from the same site. Notes and photos stay on the device. Leave Remember off on shared computers.
+
+### Local dependencies and checks
+
+The vendor folder includes Tesseract.js 6.0.1, tesseract.js-core 6.1.2 (LSTM), @tesseract.js-data/eng 1.0.0 (4.0.0_best_int) and license notices. language.js bundles wink-nlp 2.4.0 and wink-eng-lite-web-model 1.8.1 using esbuild 0.28.2 with --bundle --minify --format=esm and this entry point.
+
+```js
+import wink from 'wink-nlp'
+import model from 'wink-eng-lite-web-model'
+export default wink(model)
+```
+
+With the local server running, run `python scan_test.py` with Playwright, Chromium, Pillow, ReportLab and DejaVu Sans installed. This checks a fictional JPEG and a mixed PDF through quiz review.
 
 Under **Plan for an exam**, set the exam date and minutes per day. The estimate covers due and new cards in the current deck at one minute each, excluding the exam date unless it is today. Repeats need extra time. Planner inputs are temporary.
 
