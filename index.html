@@ -1488,7 +1488,13 @@ What is the sum of the interior angles of a Euclidean triangle? | 180°`,
         }
       }
       if(!lines.length){warning.textContent="No definitions found. Select an answer and use Hide selection.";return}
-      original=facts.value;$("drafts").hidden=true;facts.value=lines.join("\n");$("restore").hidden=false;
+      const draft=lines.join("\n");
+      // A repeated click must not replace the backup with the generated cards.
+      if(draft===facts.value){
+        warning.textContent=$("restore").hidden?"Answers already marked.":"Cards unchanged. Undo to restore all notes.";
+        return;
+      }
+      original=facts.value;$("drafts").hidden=true;facts.value=draft;$("restore").hidden=false;
       warning.textContent=lines.length+" draft cards. "+skipped.length+" unmatched lines left out. Undo to restore all notes.";
     };
     $("restore").onclick=()=>{$("drafts").hidden=true;facts.value=original;$("restore").hidden=true;warning.textContent="Notes restored."};
